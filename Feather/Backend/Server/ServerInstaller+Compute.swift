@@ -8,7 +8,7 @@
 //
 
 import Foundation
-import UIKit.UIGraphicsImageRenderer
+import UIKit
 
 extension ServerInstaller {
 	var plistEndpoint: URL {
