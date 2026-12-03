@@ -84,14 +84,35 @@ extension ServerInstaller {
 		_createIcon(512)
 	}
 	
-	private func _createIcon(_ r: CGFloat) -> Data {
-		let renderer = UIGraphicsImageRenderer(size: .init(width: r, height: r))
-		let image = renderer.image { ctx in
-			UIColor.tintColor.setFill()
-			ctx.fill(.init(x: 0, y: 0, width: r, height: r))
-		}
-		return image.pngData()!
-	}
+    private func _createIcon(_ r: CGFloat) -> Data {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+
+        let rect = CGRect(x: 0, y: 0, width: r, height: r)
+        let appIcon: UIImage? = {
+            guard let bundleURL = Storage.shared.getAppDirectory(for: app) else { return nil }
+            if let icon = iconTest(bundleURL) {
+                return icon
+            }
+            if let iconName = app.icon {
+                return UIImage(contentsOfFile: bundleURL.appendingPathComponent(iconName).path)
+            }
+            return nil
+        }()
+
+        let renderer = UIGraphicsImageRenderer(size: rect.size, format: format)
+        let image = renderer.image { ctx in
+            if let appIcon {
+                appIcon.draw(in: rect)
+            } else {
+                UIColor.tintColor.setFill()
+                ctx.fill(rect)
+            }
+        }
+        return image.pngData()!
+    }
+
 
 	var html: String {
 		"""
