@@ -136,7 +136,7 @@
     return 4;
 }
 - (int)developerType {
-	return 0;
+    return 0;
 }
 - (id)appClipMetadata {
     return nil;
@@ -169,12 +169,12 @@
     ISRecordResourceProvider* provider = [[PrivClass(ISRecordResourceProvider) alloc] initWithRecord:record options:0];
     
     // set suggestedRecipe so -[ISRecipeFactory _recipe] skips all checks and directly use ISiOSAppRecipe
-	if (@available(iOS 17.0, *)) {
-		[provider setSuggestedRecipe:[[PrivClass(ISiOSAppRecipe) alloc] init]];
-		[provider setResourceType:1];
-	} else {
-		[provider setIconShape:7];
-	}
+    if (@available(iOS 17.0, *)) {
+        [provider setSuggestedRecipe:[[PrivClass(ISiOSAppRecipe) alloc] init]];
+        [provider setResourceType:1];
+    } else {
+        [provider setIconShape:7];
+    }
     return provider;
 }
 
@@ -189,6 +189,7 @@
 }
 @end
 
+static CGColorRef FRCreateCGColorFromHex(void);
 
 UIImage* iconTest(NSURL *bundleURL) {
     static dispatch_once_t onceToken;
@@ -201,55 +202,30 @@ UIImage* iconTest(NSURL *bundleURL) {
         method_exchangeImplementations(class_getInstanceMethod(PrivClass(IFBundle), @selector(platform)), class_getInstanceMethod(IFBundleFake.class, @selector(platform)));
     });
 
-//    NSBundle* bundle = [NSBundle bundleWithURL:[docPathUrl URLByAppendingPathComponent:@"me.oatmealdome.DolphiniOS-njb.app"]];
-//    ISBundleIcon* icon = [[PrivClass(ISBundleIcon) alloc] initWithBundleURL:[docPathUrl URLByAppendingPathComponent:@"com.aigch.OpenParsec1.app"]];
     ISBundleIcon* icon = [[PrivClass(ISBundleIcon) alloc] initWithBundleURL:bundleURL];
-//    ISBundleIcon* icon = [[PrivClass(ISBundleIcon) alloc] initWithBundleURL:[docPathUrl URLByAppendingPathComponent:@"org.mozilla.ios.Firefox.app"]];
     ISImageDescriptor *descriptor = [PrivClass(ISImageDescriptor) imageDescriptorNamed:@"com.apple.IconServices.ImageDescriptor.HomeScreen"];
     descriptor.drawBorder = YES;
     descriptor.ignoreCache = YES;
     descriptor.scale = UIScreen.mainScreen.scale;
-	ISImageDescriptor *descriptor = [PrivClass(ISImageDescriptor) imageDescriptorNamed:@"com.apple.IconServices.ImageDescriptor.HomeScreen"];
-	descriptor.scale = UIScreen.mainScreen.scale;
-	
-	if (@available(iOS 18.0, *)) {
-	    SEL setAppearanceSel = NSSelectorFromString(@"setAppearance:");
-	    if ([descriptor respondsToSelector:setAppearanceSel]) {
-	        BOOL isDark = UIScreen.mainScreen.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
-	        [descriptor setValue:@(isDark ? 1 : 0) forKey:@"appearance"];
-	    }
-	}
-	descriptor.tintColor =
-		[[PrivClass(IFColor) alloc]
-			initWithCGColor:FRCreateCGColorFromHex()];
+    descriptor.tintColor =
+        [[PrivClass(IFColor) alloc]
+            initWithCGColor:FRCreateCGColorFromHex()];
 
     descriptor.variantOptions = 0;
-    // 0 = light mode, 1 = dark mode
-//    descriptor.appearance = 0;
-	NSInteger style =
-		[NSUserDefaults.standardUserDefaults integerForKey:@"Feather.userInterfaceStyle"];
-	NSInteger variant =
-		[NSUserDefaults.standardUserDefaults integerForKey:@"Feather.shouldTintIcons"];
-	NSInteger lightDark =
-		[NSUserDefaults.standardUserDefaults integerForKey:@"Feather.shouldChangeIconsBasedOffStyle"];
 
-	// Resolve "system / unspecified" dynamically
-	if (style == UIUserInterfaceStyleUnspecified) {
-		style = UIScreen.mainScreen.traitCollection.userInterfaceStyle;
-	}
+    NSInteger variant =
+        [NSUserDefaults.standardUserDefaults integerForKey:@"Feather.shouldTintIcons"];
 
-	// IconServices: 0 = light, 1 = dark
-	descriptor.appearance = 0;
-	if (lightDark == 1) {
-		descriptor.appearance =
-		(style == UIUserInterfaceStyleDark) ? 1 : 0;
-	}
+    // 0 = light mode, 1 = dark mode (matches iOS system appearance)
+    BOOL isSystemDark =
+        UIScreen.mainScreen.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
+    descriptor.appearance = isSystemDark ? 1 : 0;
 
     if (@available(iOS 18.0, *)) {
         // 0 = normal, 2 = tinted mode, 3 = liquid glass (gray scale)
-		if (@available(iOS 18.2, *)) {
-			descriptor.appearanceVariant = (variant == 0) ? 0 : 2;
-		}
+        if (@available(iOS 18.2, *)) {
+            descriptor.appearanceVariant = (variant == 0) ? 0 : 2;
+        }
         descriptor.specialIconOptions = 2;
     }
 
@@ -259,40 +235,39 @@ UIImage* iconTest(NSURL *bundleURL) {
     IFImage* ifImage = [request generateImageReturningRecordIdentifiers:nil];
     CGImageRef imageRef = [ifImage CGImage];
     return [UIImage imageWithCGImage:imageRef];
-
 }
 
 static CGColorRef FRCreateCGColorFromHex(void) {
-	NSString *hex =
-		[NSUserDefaults.standardUserDefaults
-			stringForKey:@"Feather.userTintColor"];
+    NSString *hex =
+        [NSUserDefaults.standardUserDefaults
+            stringForKey:@"Feather.userTintColor"];
 
-	if (hex.length == 0) {
-		return UIColor.systemGreenColor.CGColor;
-	}
+    if (hex.length == 0) {
+        return UIColor.systemGreenColor.CGColor;
+    }
 
-	NSString *sanitized =
-		[[hex stringByTrimmingCharactersInSet:
-			NSCharacterSet.whitespaceAndNewlineCharacterSet]
-			stringByReplacingOccurrencesOfString:@"#" withString:@""];
+    NSString *sanitized =
+        [[hex stringByTrimmingCharactersInSet:
+            NSCharacterSet.whitespaceAndNewlineCharacterSet]
+            stringByReplacingOccurrencesOfString:@"#" withString:@""];
 
-	unsigned long long rgb = 0;
-	[[NSScanner scannerWithString:sanitized] scanHexLongLong:&rgb];
+    unsigned long long rgb = 0;
+    [[NSScanner scannerWithString:sanitized] scanHexLongLong:&rgb];
 
-	CGFloat r = 0, g = 0, b = 0, a = 1;
+    CGFloat r = 0, g = 0, b = 0, a = 1;
 
-	if (sanitized.length == 6) {
-		r = ((rgb & 0xFF0000) >> 16) / 255.0;
-		g = ((rgb & 0x00FF00) >> 8)  / 255.0;
-		b = (rgb & 0x0000FF) / 255.0;
-	} else if (sanitized.length == 8) {
-		r = ((rgb & 0xFF000000) >> 24) / 255.0;
-		g = ((rgb & 0x00FF0000) >> 16) / 255.0;
-		b = ((rgb & 0x0000FF00) >> 8)  / 255.0;
-		a = (rgb & 0x000000FF) / 255.0;
-	} else {
-		return UIColor.systemGreenColor.CGColor;
-	}
+    if (sanitized.length == 6) {
+        r = ((rgb & 0xFF0000) >> 16) / 255.0;
+        g = ((rgb & 0x00FF00) >> 8)  / 255.0;
+        b = ((rgb & 0x0000FF) / 255.0);
+    } else if (sanitized.length == 8) {
+        r = ((rgb & 0xFF000000) >> 24) / 255.0;
+        g = ((rgb & 0x00FF0000) >> 16) / 255.0;
+        b = ((rgb & 0x0000FF00) >> 8)  / 255.0;
+        a = (rgb & 0x000000FF) / 255.0;
+    } else {
+        return UIColor.systemGreenColor.CGColor;
+    }
 
-	return [UIColor colorWithRed:r green:g blue:b alpha:a].CGColor;
+    return [UIColor colorWithRed:r green:g blue:b alpha:a].CGColor;
 }
