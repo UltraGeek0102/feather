@@ -77,7 +77,7 @@ extension ServerInstaller {
 	}
 	
 	var displayImageSmallData: Data {
-		_createIcon(57)
+		_createIcon(180)
 	}
 	
 	var displayImageLargeData: Data {
@@ -87,7 +87,7 @@ extension ServerInstaller {
     private func _createIcon(_ r: CGFloat) -> Data {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        format.opaque = true
+        format.opaque = false
 
         let rect = CGRect(x: 0, y: 0, width: r, height: r)
         let appIcon: UIImage? = {
@@ -103,6 +103,7 @@ extension ServerInstaller {
 
         let renderer = UIGraphicsImageRenderer(size: rect.size, format: format)
         let image = renderer.image { ctx in
+            ctx.cgContext.interpolationQuality = .high
             if let appIcon {
                 appIcon.draw(in: rect)
             } else {
