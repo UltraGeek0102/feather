@@ -209,6 +209,16 @@ UIImage* iconTest(NSURL *bundleURL) {
     descriptor.drawBorder = YES;
     descriptor.ignoreCache = YES;
     descriptor.scale = UIScreen.mainScreen.scale;
+	ISImageDescriptor *descriptor = [PrivClass(ISImageDescriptor) imageDescriptorNamed:@"com.apple.IconServices.ImageDescriptor.HomeScreen"];
+	descriptor.scale = UIScreen.mainScreen.scale;
+	
+	if (@available(iOS 18.0, *)) {
+	    SEL setAppearanceSel = NSSelectorFromString(@"setAppearance:");
+	    if ([descriptor respondsToSelector:setAppearanceSel]) {
+	        BOOL isDark = UIScreen.mainScreen.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark;
+	        [descriptor setValue:@(isDark ? 1 : 0) forKey:@"appearance"];
+	    }
+	}
 	descriptor.tintColor =
 		[[PrivClass(IFColor) alloc]
 			initWithCGColor:FRCreateCGColorFromHex()];
