@@ -38,6 +38,9 @@ struct FeatherApp: App {
 					)
 				}
 			}
+			.onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+					HeartbeatManager.shared.isRestartInProgress = false
+			}
 			// dear god help me
 			.onAppear {
 				if let style = UIUserInterfaceStyle(rawValue: UserDefaults.standard.integer(forKey: "Feather.userInterfaceStyle")) {
