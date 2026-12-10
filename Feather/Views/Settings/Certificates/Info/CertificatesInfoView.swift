@@ -263,7 +263,7 @@ private final class _CertificateAppsModel: ObservableObject, InstallationProxyAp
 				self.featherSizes = computed
 			}
 		}
-		
+		HeartbeatManager.shared.isRestartInProgress = false
 		let proxy = InstallationAppProxy()
 		proxy.delegate = self
 		_proxy = proxy
