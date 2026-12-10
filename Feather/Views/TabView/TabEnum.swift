@@ -260,7 +260,7 @@ private final class _InstalledTabModel: ObservableObject, InstallationProxyAppsD
 				self.featherSizes = computed
 			}
 		}
-		
+		HeartbeatManager.shared.isRestartInProgress = false
 		let proxy = InstallationAppProxy()
 		proxy.delegate = self
 		_proxy = proxy
